@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Environment & Secrets
+.env
+*.pem
+*.key
+
+# Astronomer & Airflow runtime
+.astro/
+logs/
+dags/__pycache__/
+
+# OS files
+.DS_Store
+Thumbs.db
