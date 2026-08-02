@@ -1,0 +1,59 @@
+# ============================================================
+# entity_registry.yaml
+# Defines the known business entities in the Silver layer.
+# The framework uses detection_keywords to identify which
+# entity (or entities) are present in an incoming file by
+# matching against its column headers.
+#
+# NOTE: This YAML is the bootstrap/local reference.
+#       The authoritative runtime registry is the Snowflake
+#       CONFIG.ENTITY_REGISTRY table (seeded from this file).
+# ============================================================
+
+entities:
+
+  - name: PLAN
+    silver_table: "LAKEHOUSE_DB.SILVER.PLAN"
+    description: "Retirement or investment plan records"
+    detection_keywords:
+      - plan_id
+      - plan_name
+      - plan_type
+      - effective_date
+    # Minimum number of keywords that must match to identify this entity
+    match_threshold: 2
+    primary_key: plan_id
+    # Columns that must be non-null for a record to pass to Silver
+    required_columns:
+      - plan_id
+      - plan_name
+
+  - name: PLAN_SPONSOR
+    silver_table: "LAKEHOUSE_DB.SILVER.PLAN_SPONSOR"
+    description: "Organizations that sponsor retirement or investment plans"
+    detection_keywords:
+      - sponsor_id
+      - sponsor_name
+      - ein
+      - sponsor_type
+    match_threshold: 2
+    primary_key: sponsor_id
+    required_columns:
+      - sponsor_id
+      - sponsor_name
+
+  - name: ASSET
+    silver_table: "LAKEHOUSE_DB.SILVER.ASSET"
+    description: "Investment assets — equities, bonds, funds, etc."
+    detection_keywords:
+      - asset_id
+      - asset_name
+      - asset_class
+      - cusip
+      - isin
+      - ticker
+    match_threshold: 2
+    primary_key: asset_id
+    required_columns:
+      - asset_id
+      - asset_name

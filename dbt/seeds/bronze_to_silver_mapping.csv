@@ -1,0 +1,16 @@
+mapping_id,entity_name,source_column,target_column,target_data_type,transform_expr,is_nullable,is_active
+1,PLAN,plan_id,PLAN_ID,VARCHAR(50),,false,true
+2,PLAN,plan_name,PLAN_NAME,VARCHAR(255),UPPER(TRIM(plan_name)),false,true
+3,PLAN,plan_type,PLAN_TYPE,VARCHAR(100),UPPER(TRIM(plan_type)),true,true
+4,PLAN,effective_date,EFFECTIVE_DATE,DATE,TRY_TO_DATE(effective_date),true,true
+5,PLAN,status,STATUS,VARCHAR(20),"UPPER(COALESCE(status, 'UNKNOWN'))",true,true
+6,PLAN_SPONSOR,sponsor_id,SPONSOR_ID,VARCHAR(50),,false,true
+7,PLAN_SPONSOR,sponsor_name,SPONSOR_NAME,VARCHAR(255),UPPER(TRIM(sponsor_name)),false,true
+8,PLAN_SPONSOR,ein,EIN,VARCHAR(20),"REGEXP_REPLACE(ein, '[^0-9]', '')",true,true
+9,PLAN_SPONSOR,sponsor_type,SPONSOR_TYPE,VARCHAR(100),UPPER(TRIM(sponsor_type)),true,true
+10,ASSET,asset_id,ASSET_ID,VARCHAR(50),,false,true
+11,ASSET,asset_name,ASSET_NAME,VARCHAR(255),UPPER(TRIM(asset_name)),false,true
+12,ASSET,asset_class,ASSET_CLASS,VARCHAR(100),UPPER(TRIM(asset_class)),true,true
+13,ASSET,cusip,CUSIP,VARCHAR(9),UPPER(TRIM(cusip)),true,true
+14,ASSET,isin,ISIN,VARCHAR(12),UPPER(TRIM(isin)),true,true
+15,ASSET,ticker,TICKER,VARCHAR(20),UPPER(TRIM(ticker)),true,true

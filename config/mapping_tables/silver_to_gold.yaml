@@ -1,0 +1,114 @@
+# ============================================================
+# silver_to_gold.yaml
+# Column-level mapping from Silver curated tables to Gold
+# dimensional and fact tables.
+#
+# aggregation_rule options:
+#   NONE    — direct column pass-through (used for dimensions)
+#   SUM     — aggregate with SUM()
+#   COUNT   — aggregate with COUNT()
+#   AVG     — aggregate with AVG()
+#   MAX     — aggregate with MAX()
+#   MIN     — aggregate with MIN()
+# ============================================================
+
+mappings:
+
+  # ----------------------------------------------------------
+  # PLAN → DIM_PLAN (dimension table)
+  # ----------------------------------------------------------
+  - silver_entity: PLAN
+    silver_column: PLAN_ID
+    gold_table: "LAKEHOUSE_DB.GOLD.DIM_PLAN"
+    gold_column: PLAN_ID
+    aggregation_rule: NONE
+
+  - silver_entity: PLAN
+    silver_column: PLAN_NAME
+    gold_table: "LAKEHOUSE_DB.GOLD.DIM_PLAN"
+    gold_column: PLAN_NAME
+    aggregation_rule: NONE
+
+  - silver_entity: PLAN
+    silver_column: PLAN_TYPE
+    gold_table: "LAKEHOUSE_DB.GOLD.DIM_PLAN"
+    gold_column: PLAN_TYPE
+    aggregation_rule: NONE
+
+  - silver_entity: PLAN
+    silver_column: EFFECTIVE_DATE
+    gold_table: "LAKEHOUSE_DB.GOLD.DIM_PLAN"
+    gold_column: EFFECTIVE_DATE
+    aggregation_rule: NONE
+
+  - silver_entity: PLAN
+    silver_column: STATUS
+    gold_table: "LAKEHOUSE_DB.GOLD.DIM_PLAN"
+    gold_column: STATUS
+    aggregation_rule: NONE
+
+  # ----------------------------------------------------------
+  # PLAN_SPONSOR → DIM_PLAN_SPONSOR (dimension table)
+  # ----------------------------------------------------------
+  - silver_entity: PLAN_SPONSOR
+    silver_column: SPONSOR_ID
+    gold_table: "LAKEHOUSE_DB.GOLD.DIM_PLAN_SPONSOR"
+    gold_column: SPONSOR_ID
+    aggregation_rule: NONE
+
+  - silver_entity: PLAN_SPONSOR
+    silver_column: SPONSOR_NAME
+    gold_table: "LAKEHOUSE_DB.GOLD.DIM_PLAN_SPONSOR"
+    gold_column: SPONSOR_NAME
+    aggregation_rule: NONE
+
+  - silver_entity: PLAN_SPONSOR
+    silver_column: EIN
+    gold_table: "LAKEHOUSE_DB.GOLD.DIM_PLAN_SPONSOR"
+    gold_column: EIN
+    aggregation_rule: NONE
+
+  - silver_entity: PLAN_SPONSOR
+    silver_column: SPONSOR_TYPE
+    gold_table: "LAKEHOUSE_DB.GOLD.DIM_PLAN_SPONSOR"
+    gold_column: SPONSOR_TYPE
+    aggregation_rule: NONE
+
+  # ----------------------------------------------------------
+  # ASSET → DIM_ASSET (dimension table)
+  # ----------------------------------------------------------
+  - silver_entity: ASSET
+    silver_column: ASSET_ID
+    gold_table: "LAKEHOUSE_DB.GOLD.DIM_ASSET"
+    gold_column: ASSET_ID
+    aggregation_rule: NONE
+
+  - silver_entity: ASSET
+    silver_column: ASSET_NAME
+    gold_table: "LAKEHOUSE_DB.GOLD.DIM_ASSET"
+    gold_column: ASSET_NAME
+    aggregation_rule: NONE
+
+  - silver_entity: ASSET
+    silver_column: ASSET_CLASS
+    gold_table: "LAKEHOUSE_DB.GOLD.DIM_ASSET"
+    gold_column: ASSET_CLASS
+    aggregation_rule: NONE
+
+  - silver_entity: ASSET
+    silver_column: CUSIP
+    gold_table: "LAKEHOUSE_DB.GOLD.DIM_ASSET"
+    gold_column: CUSIP
+    aggregation_rule: NONE
+
+  - silver_entity: ASSET
+    silver_column: ISIN
+    gold_table: "LAKEHOUSE_DB.GOLD.DIM_ASSET"
+    gold_column: ISIN
+    aggregation_rule: NONE
+
+  - silver_entity: ASSET
+    silver_column: TICKER
+    gold_table: "LAKEHOUSE_DB.GOLD.DIM_ASSET"
+    gold_column: TICKER
+    aggregation_rule: NONE

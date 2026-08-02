@@ -1,0 +1,90 @@
+name: lakehouse
+version: "1.0.0"
+config-version: 2
+
+profile: lakehouse
+
+# ──────────────────────────────────────────────────────────────
+# Model paths
+# ──────────────────────────────────────────────────────────────
+model-paths:      ["models"]
+seed-paths:       ["seeds"]
+test-paths:       ["tests"]
+macro-paths:      ["macros"]
+snapshot-paths:   ["snapshots"]
+analysis-paths:   ["analyses"]
+
+target-path:      "target"
+clean-targets:    ["target", "dbt_packages"]
+
+# ──────────────────────────────────────────────────────────────
+# Model configurations
+# ──────────────────────────────────────────────────────────────
+models:
+  lakehouse:
+    silver:
+      +schema:       silver
+      +materialized: incremental
+      +on_schema_change: append_new_columns   # new source columns auto-merged
+      +tags:         ["silver"]
+
+    gold:
+      +schema:       gold
+      +materialized: table
+      +tags:         ["gold"]
+
+# ──────────────────────────────────────────────────────────────
+# Seed configurations
+# Seeds live in the CONFIG schema so the mapping tables are
+# accessible to dbt models via ref().
+# ──────────────────────────────────────────────────────────────
+seeds:
+  lakehouse:
+    +schema:       config
+    +quote_columns: false
+    entity_registry:
+      +column_types:
+        entity_id:         integer
+        entity_name:       varchar
+        silver_table_name: varchar
+        detection_keywords: varchar
+        is_active:         boolean
+    bronze_to_silver_mapping:
+      +column_types:
+        mapping_id:       integer
+        entity_name:      varchar
+        source_column:    varchar
+        target_column:    varchar
+        target_data_type: varchar
+        transform_expr:   varchar
+        is_nullable:      boolean
+        is_active:        boolean
+    silver_to_gold_mapping:
+      +column_types:
+        mapping_id:       integer
+        silver_entity:    varchar
+        silver_column:    varchar
+        gold_table:       varchar
+        gold_column:      varchar
+        aggregation_rule: varchar
+        is_active:        boolean
+    quarantine_rules:
+      +column_types:
+        rule_id:          integer
+        entity_name:      varchar
+        column_name:      varchar
+        rule_type:        varchar
+        rule_expression:  varchar
+        severity:         varchar
+        action:           varchar
+        error_message:    varchar
+        is_active:        boolean
+
+# ──────────────────────────────────────────────────────────────
+# Variables — override at runtime with --vars
+# ──────────────────────────────────────────────────────────────
+vars:
+  bronze_schema:  "BRONZE"
+  silver_schema:  "SILVER"
+  gold_schema:    "GOLD"
+  config_schema:  "CONFIG"

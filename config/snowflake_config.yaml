@@ -1,0 +1,33 @@
+# ============================================================
+# snowflake_config.yaml
+# Snowflake connection and schema configuration.
+# Sensitive values (account, user, password) are loaded from
+# environment variables — never hardcode them here.
+# ============================================================
+
+connection:
+  account:    "${SNOWFLAKE_ACCOUNT}"
+  user:       "${SNOWFLAKE_USER}"
+  password:   "${SNOWFLAKE_PASSWORD}"
+  role:       "${SNOWFLAKE_ROLE}"
+  warehouse:  "${SNOWFLAKE_WAREHOUSE}"
+  database:   "${SNOWFLAKE_DATABASE}"
+
+schemas:
+  bronze:  "${SNOWFLAKE_BRONZE_SCHEMA}"   # BRONZE
+  silver:  "${SNOWFLAKE_SILVER_SCHEMA}"   # SILVER
+  gold:    "${SNOWFLAKE_GOLD_SCHEMA}"     # GOLD
+  config:  "${SNOWFLAKE_CONFIG_SCHEMA}"   # CONFIG
+
+stage:
+  name: "${SNOWFLAKE_STAGE_NAME}"         # LAKEHOUSE_DB.BRONZE.S3_STAGE
+
+# Table names within each schema
+tables:
+  config:
+    entity_registry:         "ENTITY_REGISTRY"
+    bronze_to_silver_mapping: "BRONZE_TO_SILVER_MAPPING"
+    silver_to_gold_mapping:  "SILVER_TO_GOLD_MAPPING"
+    quarantine_rules:        "QUARANTINE_RULES"
+  bronze:
+    quarantine:              "QUARANTINE"

@@ -1,0 +1,37 @@
+# ============================================================
+# profiles.yml
+# dbt connection profile for Snowflake.
+# Sensitive values are read from environment variables.
+#
+# IMPORTANT: Keep this file out of version control if it
+# contains real credentials. The .gitignore already excludes
+# .env; store secrets there and reference via env_var().
+# ============================================================
+
+lakehouse:
+  target: dev
+  outputs:
+
+    dev:
+      type:      snowflake
+      account:   "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user:      "{{ env_var('SNOWFLAKE_USER') }}"
+      password:  "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role:      "{{ env_var('SNOWFLAKE_ROLE', 'SYSADMIN') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE') }}"
+      database:  "{{ env_var('SNOWFLAKE_DATABASE', 'LAKEHOUSE_DB') }}"
+      schema:    silver          # default schema; overridden per model via +schema
+      threads:   4
+      client_session_keep_alive: false
+
+    prod:
+      type:      snowflake
+      account:   "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user:      "{{ env_var('SNOWFLAKE_USER') }}"
+      password:  "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role:      "{{ env_var('SNOWFLAKE_ROLE', 'SYSADMIN') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE') }}"
+      database:  "{{ env_var('SNOWFLAKE_DATABASE', 'LAKEHOUSE_DB') }}"
+      schema:    silver
+      threads:   8
+      client_session_keep_alive: false

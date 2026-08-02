@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: dim_plan
+    description: "Gold dimension table for Plans — SCD Type 1."
+    columns:
+      - name: PLAN_ID
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_plan_sponsor
+    description: "Gold dimension table for Plan Sponsors — SCD Type 1."
+    columns:
+      - name: SPONSOR_ID
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_asset
+    description: "Gold dimension table for Assets — SCD Type 1."
+    columns:
+      - name: ASSET_ID
+        tests:
+          - unique
+          - not_null
+
+  - name: fact_plan_performance
+    description: "Starter fact table joining Plan, Plan Sponsor, and Asset."
+    columns:
+      - name: FACT_ID
+        tests:
+          - unique
+          - not_null
+      - name: PLAN_ID
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_plan')
+              field: PLAN_ID

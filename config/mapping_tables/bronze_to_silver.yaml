@@ -1,0 +1,127 @@
+# ============================================================
+# bronze_to_silver.yaml
+# Column-level mapping from Bronze raw tables to Silver
+# curated entity tables.
+#
+# transform_expr: optional SQL/Python expression applied to
+#   the source value before writing to Silver.
+#   NULL means direct copy with type cast only.
+#
+# is_nullable: whether the Silver target column allows NULLs.
+# ============================================================
+
+mappings:
+
+  # ----------------------------------------------------------
+  # PLAN entity
+  # ----------------------------------------------------------
+  - entity_name: PLAN
+    source_column: plan_id
+    target_column: PLAN_ID
+    target_data_type: VARCHAR(50)
+    transform_expr: null
+    is_nullable: false
+
+  - entity_name: PLAN
+    source_column: plan_name
+    target_column: PLAN_NAME
+    target_data_type: VARCHAR(255)
+    transform_expr: "UPPER(TRIM(plan_name))"
+    is_nullable: false
+
+  - entity_name: PLAN
+    source_column: plan_type
+    target_column: PLAN_TYPE
+    target_data_type: VARCHAR(100)
+    transform_expr: "UPPER(TRIM(plan_type))"
+    is_nullable: true
+
+  - entity_name: PLAN
+    source_column: effective_date
+    target_column: EFFECTIVE_DATE
+    target_data_type: DATE
+    transform_expr: "TRY_TO_DATE(effective_date)"
+    is_nullable: true
+
+  - entity_name: PLAN
+    source_column: status
+    target_column: STATUS
+    target_data_type: VARCHAR(20)
+    transform_expr: "UPPER(COALESCE(status, 'UNKNOWN'))"
+    is_nullable: true
+
+  # ----------------------------------------------------------
+  # PLAN_SPONSOR entity
+  # ----------------------------------------------------------
+  - entity_name: PLAN_SPONSOR
+    source_column: sponsor_id
+    target_column: SPONSOR_ID
+    target_data_type: VARCHAR(50)
+    transform_expr: null
+    is_nullable: false
+
+  - entity_name: PLAN_SPONSOR
+    source_column: sponsor_name
+    target_column: SPONSOR_NAME
+    target_data_type: VARCHAR(255)
+    transform_expr: "UPPER(TRIM(sponsor_name))"
+    is_nullable: false
+
+  - entity_name: PLAN_SPONSOR
+    source_column: ein
+    target_column: EIN
+    target_data_type: VARCHAR(20)
+    transform_expr: "REGEXP_REPLACE(ein, '[^0-9]', '')"
+    is_nullable: true
+
+  - entity_name: PLAN_SPONSOR
+    source_column: sponsor_type
+    target_column: SPONSOR_TYPE
+    target_data_type: VARCHAR(100)
+    transform_expr: "UPPER(TRIM(sponsor_type))"
+    is_nullable: true
+
+  # ----------------------------------------------------------
+  # ASSET entity
+  # ----------------------------------------------------------
+  - entity_name: ASSET
+    source_column: asset_id
+    target_column: ASSET_ID
+    target_data_type: VARCHAR(50)
+    transform_expr: null
+    is_nullable: false
+
+  - entity_name: ASSET
+    source_column: asset_name
+    target_column: ASSET_NAME
+    target_data_type: VARCHAR(255)
+    transform_expr: "UPPER(TRIM(asset_name))"
+    is_nullable: false
+
+  - entity_name: ASSET
+    source_column: asset_class
+    target_column: ASSET_CLASS
+    target_data_type: VARCHAR(100)
+    transform_expr: "UPPER(TRIM(asset_class))"
+    is_nullable: true
+
+  - entity_name: ASSET
+    source_column: cusip
+    target_column: CUSIP
+    target_data_type: VARCHAR(9)
+    transform_expr: "UPPER(TRIM(cusip))"
+    is_nullable: true
+
+  - entity_name: ASSET
+    source_column: isin
+    target_column: ISIN
+    target_data_type: VARCHAR(12)
+    transform_expr: "UPPER(TRIM(isin))"
+    is_nullable: true
+
+  - entity_name: ASSET
+    source_column: ticker
+    target_column: TICKER
+    target_data_type: VARCHAR(20)
+    transform_expr: "UPPER(TRIM(ticker))"
+    is_nullable: true

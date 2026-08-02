@@ -1,0 +1,12 @@
+rule_id,entity_name,column_name,rule_type,rule_expression,severity,action,error_message,is_active
+1,PLAN,plan_id,null_check,plan_id IS NOT NULL AND TRIM(plan_id) != '',ERROR,QUARANTINE,Plan ID must not be null or empty,true
+2,PLAN,plan_name,null_check,plan_name IS NOT NULL AND TRIM(plan_name) != '',ERROR,QUARANTINE,Plan Name must not be null or empty,true
+3,PLAN,effective_date,regex,^\d{4}-\d{2}-\d{2}$,WARNING,WARN,Effective Date should be in YYYY-MM-DD format,true
+4,PLAN_SPONSOR,sponsor_id,null_check,sponsor_id IS NOT NULL AND TRIM(sponsor_id) != '',ERROR,QUARANTINE,Sponsor ID must not be null or empty,true
+5,PLAN_SPONSOR,sponsor_name,null_check,sponsor_name IS NOT NULL AND TRIM(sponsor_name) != '',ERROR,QUARANTINE,Sponsor Name must not be null or empty,true
+6,PLAN_SPONSOR,ein,regex,^\d{2}-\d{7}$,WARNING,WARN,EIN should match format 00-0000000,true
+7,ASSET,asset_id,null_check,asset_id IS NOT NULL AND TRIM(asset_id) != '',ERROR,QUARANTINE,Asset ID must not be null or empty,true
+8,ASSET,asset_name,null_check,asset_name IS NOT NULL AND TRIM(asset_name) != '',ERROR,QUARANTINE,Asset Name must not be null or empty,true
+9,ASSET,cusip,regex,^[A-Z0-9]{9}$,WARNING,WARN,CUSIP must be exactly 9 alphanumeric characters,true
+10,ASSET,isin,regex,^[A-Z]{2}[A-Z0-9]{9}[0-9]$,WARNING,WARN,ISIN must be 12 characters in standard format,true
+11,*,*,custom,row is not None,ERROR,QUARANTINE,Completely empty rows must be quarantined,true

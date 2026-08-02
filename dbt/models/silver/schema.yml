@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: plan
+    description: "Cleansed and standardised Plan records in the Silver layer."
+    columns:
+      - name: PLAN_ID
+        description: "Primary key — unique plan identifier."
+        tests:
+          - unique
+          - not_null
+      - name: PLAN_NAME
+        tests:
+          - not_null
+      - name: SILVER_LOAD_TIMESTAMP
+        tests:
+          - not_null
+
+  - name: plan_sponsor
+    description: "Cleansed and standardised Plan Sponsor records."
+    columns:
+      - name: SPONSOR_ID
+        description: "Primary key — unique sponsor identifier."
+        tests:
+          - unique
+          - not_null
+      - name: SPONSOR_NAME
+        tests:
+          - not_null
+
+  - name: asset
+    description: "Cleansed and standardised Asset records."
+    columns:
+      - name: ASSET_ID
+        description: "Primary key — unique asset identifier."
+        tests:
+          - unique
+          - not_null
+      - name: ASSET_NAME
+        tests:
+          - not_null

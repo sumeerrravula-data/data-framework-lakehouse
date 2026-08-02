@@ -1,0 +1,144 @@
+# ============================================================
+# quarantine_rules.yaml
+# Configurable data quality rules applied during Bronze load.
+# Records that fail ERROR-severity rules are routed to the
+# BRONZE.QUARANTINE side-table and excluded from Silver.
+# Records that fail WARNING-severity rules are flagged but
+# still proceed to Silver.
+#
+# rule_type options:
+#   null_check   — field must not be null or empty
+#   range        — numeric value within [min, max]
+#   regex        — value must match the given pattern
+#   referential  — value must exist in a reference list
+#   custom       — arbitrary Python expression (uses pandas eval)
+#
+# action options:
+#   QUARANTINE   — move record to quarantine, exclude from Silver
+#   WARN         — log a warning, allow record through
+#   REJECT       — raise an exception, halt the batch (use sparingly)
+# ============================================================
+
+rules:
+
+  # ----------------------------------------------------------
+  # PLAN entity rules
+  # ----------------------------------------------------------
+  - rule_id: 1
+    entity_name: PLAN
+    column_name: plan_id
+    rule_type: null_check
+    rule_expression: "plan_id IS NOT NULL AND TRIM(plan_id) != ''"
+    severity: ERROR
+    action: QUARANTINE
+    error_message: "Plan ID must not be null or empty"
+    is_active: true
+
+  - rule_id: 2
+    entity_name: PLAN
+    column_name: plan_name
+    rule_type: null_check
+    rule_expression: "plan_name IS NOT NULL AND TRIM(plan_name) != ''"
+    severity: ERROR
+    action: QUARANTINE
+    error_message: "Plan Name must not be null or empty"
+    is_active: true
+
+  - rule_id: 3
+    entity_name: PLAN
+    column_name: effective_date
+    rule_type: regex
+    rule_expression: "^\\d{4}-\\d{2}-\\d{2}$"          # ISO 8601 YYYY-MM-DD
+    severity: WARNING
+    action: WARN
+    error_message: "Effective Date should be in YYYY-MM-DD format"
+    is_active: true
+
+  # ----------------------------------------------------------
+  # PLAN_SPONSOR entity rules
+  # ----------------------------------------------------------
+  - rule_id: 4
+    entity_name: PLAN_SPONSOR
+    column_name: sponsor_id
+    rule_type: null_check
+    rule_expression: "sponsor_id IS NOT NULL AND TRIM(sponsor_id) != ''"
+    severity: ERROR
+    action: QUARANTINE
+    error_message: "Sponsor ID must not be null or empty"
+    is_active: true
+
+  - rule_id: 5
+    entity_name: PLAN_SPONSOR
+    column_name: sponsor_name
+    rule_type: null_check
+    rule_expression: "sponsor_name IS NOT NULL AND TRIM(sponsor_name) != ''"
+    severity: ERROR
+    action: QUARANTINE
+    error_message: "Sponsor Name must not be null or empty"
+    is_active: true
+
+  - rule_id: 6
+    entity_name: PLAN_SPONSOR
+    column_name: ein
+    rule_type: regex
+    rule_expression: "^\\d{2}-\\d{7}$"                  # EIN format: 00-0000000
+    severity: WARNING
+    action: WARN
+    error_message: "EIN should match format 00-0000000"
+    is_active: true
+
+  # ----------------------------------------------------------
+  # ASSET entity rules
+  # ----------------------------------------------------------
+  - rule_id: 7
+    entity_name: ASSET
+    column_name: asset_id
+    rule_type: null_check
+    rule_expression: "asset_id IS NOT NULL AND TRIM(asset_id) != ''"
+    severity: ERROR
+    action: QUARANTINE
+    error_message: "Asset ID must not be null or empty"
+    is_active: true
+
+  - rule_id: 8
+    entity_name: ASSET
+    column_name: asset_name
+    rule_type: null_check
+    rule_expression: "asset_name IS NOT NULL AND TRIM(asset_name) != ''"
+    severity: ERROR
+    action: QUARANTINE
+    error_message: "Asset Name must not be null or empty"
+    is_active: true
+
+  - rule_id: 9
+    entity_name: ASSET
+    column_name: cusip
+    rule_type: regex
+    rule_expression: "^[A-Z0-9]{9}$"
+    severity: WARNING
+    action: WARN
+    error_message: "CUSIP must be exactly 9 alphanumeric characters"
+    is_active: true
+
+  - rule_id: 10
+    entity_name: ASSET
+    column_name: isin
+    rule_type: regex
+    rule_expression: "^[A-Z]{2}[A-Z0-9]{9}[0-9]$"
+    severity: WARNING
+    action: WARN
+    error_message: "ISIN must be 12 characters in standard format (2 letters + 9 alphanumeric + 1 digit)"
+    is_active: true
+
+  # ----------------------------------------------------------
+  # Cross-entity / wildcard rules  (entity_name: "*")
+  # ----------------------------------------------------------
+  - rule_id: 11
+    entity_name: "*"
+    column_name: "*"
+    rule_type: custom
+    rule_expression: "row is not None"
+    severity: ERROR
+    action: QUARANTINE
+    error_message: "Completely empty rows must be quarantined"
+    is_active: true

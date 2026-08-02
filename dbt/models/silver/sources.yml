@@ -1,0 +1,39 @@
+version: 2
+
+sources:
+  - name: bronze
+    database: LAKEHOUSE_DB
+    schema: BRONZE
+    description: "Raw Bronze layer tables loaded by the Python ingestion framework."
+    tables:
+      - name: raw_plan
+        description: "Raw Plan records loaded from S3."
+        columns:
+          - name: _ingest_id
+            description: "Auto-generated unique row identifier added during ingestion."
+          - name: _source_file
+            description: "S3 path of the originating file."
+          - name: _ingest_timestamp
+            description: "UTC timestamp when the record was loaded into Bronze."
+          - name: _batch_id
+            description: "Batch run identifier for traceability."
+          - name: _is_quarantined
+            description: "TRUE if the record failed a quarantine rule check."
+
+      - name: raw_plan_sponsor
+        description: "Raw Plan Sponsor records loaded from S3."
+        columns:
+          - name: _ingest_id
+          - name: _source_file
+          - name: _ingest_timestamp
+          - name: _batch_id
+          - name: _is_quarantined
+
+      - name: raw_asset
+        description: "Raw Asset records loaded from S3."
+        columns:
+          - name: _ingest_id
+          - name: _source_file
+          - name: _ingest_timestamp
+          - name: _batch_id
+          - name: _is_quarantined

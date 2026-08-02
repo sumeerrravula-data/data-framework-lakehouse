@@ -1,0 +1,4 @@
+entity_id,entity_name,silver_table_name,detection_keywords,is_active
+1,PLAN,LAKEHOUSE_DB.SILVER.PLAN,"plan_id,plan_name,plan_type,effective_date",true
+2,PLAN_SPONSOR,LAKEHOUSE_DB.SILVER.PLAN_SPONSOR,"sponsor_id,sponsor_name,ein,sponsor_type",true
+3,ASSET,LAKEHOUSE_DB.SILVER.ASSET,"asset_id,asset_name,asset_class,cusip,isin,ticker",true
