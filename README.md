@@ -332,3 +332,192 @@ Run `python main.py suggest-gold --entity <ENTITY>` to get a dbt model template 
 | `LOG_LEVEL` | Log level: DEBUG / INFO / WARNING / ERROR |
 | `DRY_RUN` | Set `true` to skip all Snowflake writes |
 | `QUARANTINE_ENABLED` | Set `false` to bypass quarantine (default: true) |
+
+---
+
+## Deploying with Astronomer Cosmos
+
+[Astronomer Cosmos](https://astronomer.github.io/astronomer-cosmos/) renders each dbt model as a native Airflow task, giving you full lineage, per-model retries, and dbt test tasks automatically paired with every model.
+
+### Architecture with Cosmos
+
+```
+Airflow DAG: lakehouse_full_pipeline
+│
+├── validate_connection          (PythonOperator)
+│
+├── bronze_ingest                (PythonOperator — S3 → Snowflake Bronze)
+│
+├── check_entities               (BranchPythonOperator)
+│       │                    │
+├── silver_ddl               no_entities_detected
+│   (PythonOperator —        (EmptyOperator — skip branch)
+│    CREATE/ALTER Silver
+│    tables)
+│
+├── silver_transform             (Cosmos DbtTaskGroup — tag:silver)
+│   ├── plan.run
+│   ├── plan.test
+│   ├── plan_sponsor.run
+│   ├── plan_sponsor.test
+│   ├── asset.run
+│   └── asset.test
+│
+├── gold_transform               (Cosmos DbtTaskGroup — tag:gold)
+│   ├── dim_plan.run
+│   ├── dim_plan.test
+│   ├── dim_plan_sponsor.run
+│   ├── dim_asset.run
+│   └── fact_plan_performance.run
+│
+└── pipeline_complete            (EmptyOperator)
+```
+
+A second DAG `lakehouse_bronze_ingest` runs Bronze-only ingestion on a 15-minute schedule with an S3KeySensor for event-driven triggering.
+
+---
+
+### Local Setup with Docker Compose
+
+#### Prerequisites
+- Docker Desktop
+- `.env` file populated from `.env.example`
+
+#### Steps
+
+```bash
+# 1. Copy and fill in credentials
+cp .env.example .env
+
+# 2. Build the image
+docker compose build
+
+# 3. Initialise the Airflow database and create admin user
+docker compose up airflow-init
+
+# 4. Start all services
+docker compose up -d
+
+# 5. Open Airflow UI
+open http://localhost:8080
+# Login: admin / admin
+```
+
+#### Add the Snowflake connection in Airflow UI
+
+1. Go to **Admin → Connections → Add**
+2. Set:
+
+| Field | Value |
+|---|---|
+| Connection ID | `snowflake_default` |
+| Connection Type | `Snowflake` |
+| Host | `<your_account>.snowflakecomputing.com` |
+| Schema | `SILVER` |
+| Login | your Snowflake username |
+| Password | your Snowflake password |
+| Extra | `{"warehouse": "...", "role": "SYSADMIN", "database": "LAKEHOUSE_DB"}` |
+
+Cosmos reads this connection and generates the dbt `profiles.yml` at runtime — no credentials in the image.
+
+#### Add the AWS connection
+
+1. Go to **Admin → Connections → Add**
+2. Set:
+
+| Field | Value |
+|---|---|
+| Connection ID | `aws_default` |
+| Connection Type | `Amazon Web Services` |
+| Login | `AWS_ACCESS_KEY_ID` |
+| Password | `AWS_SECRET_ACCESS_KEY` |
+| Extra | `{"region_name": "us-east-1"}` |
+
+---
+
+### Triggering a Pipeline Run
+
+**Manual trigger with a specific file:**
+```
+Airflow UI → DAGs → lakehouse_full_pipeline → Trigger DAG w/ Config
+{
+  "s3_path": "s3://your-bucket/incoming/plan_data.csv",
+  "dry_run": false
+}
+```
+
+**Via Airflow REST API:**
+```bash
+curl -X POST http://localhost:8080/api/v1/dags/lakehouse_full_pipeline/dagRuns \
+  -H "Content-Type: application/json" \
+  -u admin:admin \
+  -d '{"conf": {"s3_path": "s3://your-bucket/incoming/plan_data.csv"}}'
+```
+
+**Via Airflow Variable (scheduled runs):**
+Set `LAKEHOUSE_S3_PATH` in **Admin → Variables** to your default S3 prefix.
+The daily schedule will pick it up automatically.
+
+---
+
+### Deploying to Astronomer Cloud
+
+1. Install the [Astro CLI](https://docs.astronomer.io/astro/cli/install-cli)
+2. Authenticate and deploy:
+
+```bash
+# Login
+astro login
+
+# Create a new Astro deployment (first time)
+astro deployment create --name lakehouse-prod
+
+# Deploy the image
+astro deploy
+
+# Trigger a run
+astro run lakehouse_full_pipeline
+```
+
+3. Set your Snowflake and AWS connections in the Astro UI under **Deployments → <your deployment> → Connections**.
+
+4. Set the Airflow Variable `LAKEHOUSE_S3_PATH` under **Deployments → Variables**.
+
+---
+
+### DAG Reference
+
+| DAG | Schedule | Purpose |
+|---|---|---|
+| `lakehouse_full_pipeline` | Daily 02:00 UTC | Full Bronze → Silver → Gold pipeline |
+| `lakehouse_bronze_ingest` | Every 15 min | Bronze-only, sensor-triggered on S3 file arrival |
+
+### Key Files
+
+```
+airflow/
+├── dags/
+│   ├── lakehouse_pipeline.py     # Full medallion DAG (Cosmos Silver + Gold)
+│   └── lakehouse_bronze_only.py  # Bronze-only ingest with S3KeySensor
+├── plugins/
+│   └── lakehouse_operators.py    # Task callables (ingest, DDL, branch)
+└── requirements.txt              # Airflow image dependencies
+Dockerfile                        # Astronomer Runtime image
+docker-compose.yaml               # Local dev environment
+```
+
+### Airflow Variables
+
+| Variable | Description | Default |
+|---|---|---|
+| `LAKEHOUSE_S3_PATH` | Default S3 path for scheduled runs | — |
+| `LAKEHOUSE_DBT_TARGET` | dbt target (`dev` or `prod`) | `dev` |
+
+### Execution Modes
+
+The Cosmos `DbtTaskGroup` is configured with `ExecutionMode.LOCAL` by default (runs dbt in the same worker process). For production deployments requiring dependency isolation, switch to:
+
+- `ExecutionMode.VIRTUALENV` — each dbt task runs in its own Python virtualenv
+- `ExecutionMode.KUBERNETES` — each dbt task runs in a dedicated K8s pod
+
+Change `execution_mode` in `airflow/dags/lakehouse_pipeline.py` under `_execution_config`.
